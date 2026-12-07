@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retry-wait-check"
+version = "0.1.0"
+description = "Tell an agent whether one saved HTTP response says to wait, stop, or back off."
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["http", "retry-after", "rfc9110", "rate-limit", "backoff", "429", "503", "urllib3"]
+
+[project.scripts]
+retry-wait-check = "retry_wait_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/retry-wait-check"
+Issues = "https://github.com/bde-labs/retry-wait-check/issues"
+
+[tool.setuptools]
+packages = ["retry_wait_check"]
