@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest
+result=$( { output=$( { set +e; python3 -B -m retry_wait_check; printf ':%s' "$?"; }); printf '\n<result>%s' "$output"; } 2>&1; printf x)
+if [ "$result" != $'usage\n\n<result>:2x' ]; then
+    printf '%s\n' 'invalid no-argument module output' >&2
+    exit 1
+fi
+if find . -name .git -prune -o \( -type l -o -name __pycache__ \) -print | grep -q .; then
+    printf '%s\n' 'invalid project entry' >&2
+    exit 1
+fi
+while IFS= read -r -d '' file; do
+    python3 -B - "$file" <<'PYCODE'
+import sys
+with open(sys.argv[1], 'rb') as f:
+    data = f.read()
+if b'\0' in data:
+    raise SystemExit('NUL byte: ' + sys.argv[1])
+try:
+    data.decode('utf-8')
+except UnicodeDecodeError:
+    raise SystemExit('invalid UTF-8: ' + sys.argv[1])
+PYCODE
+done < <(find . -name .git -prune -o -type f -print0)
